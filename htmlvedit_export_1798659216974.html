@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f7f8fa">
+    <title>Balance It — Chemistry Solver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#18212f;--muted:#697586;--line:#e3e8ef;--blue:#315efb;--green:#137a53;--red:#b83d3d;--amber:#b45309;--teal:#0f766e;--font-display:'Fraunces',Georgia,serif;--font-sans:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;--font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px var(--font-sans);line-height:1.45}
+body::before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--blue) 0%,var(--teal) 52%,var(--amber) 100%)}
+main{max-width:760px;margin:auto;padding:18px 14px 36px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-.02em}
+.brand-dots{display:inline-flex;align-items:center;gap:4px;margin-left:2px}
+.brand-dots i{display:block;width:6px;height:6px;border-radius:999px}
+.brand-dots i:nth-child(1){background:var(--blue)}
+.brand-dots i:nth-child(2){background:var(--green)}
+.brand-dots i:nth-child(3){background:var(--amber)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 4px 18px #18212f08}
+h1{font-family:var(--font-display);font-size:29px;font-weight:700;letter-spacing:-.03em;margin:5px 0 8px}
+h2{font-family:var(--font-display);font-size:19px;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
+.tabs{display:flex;background:#edf0f5;padding:4px;border-radius:13px;gap:4px}
+.tab{flex:1;background:transparent;color:var(--muted);padding:10px;border-bottom:2px solid transparent}
+.tab.active{background:white;color:var(--ink);border-bottom-color:var(--blue);box-shadow:0 1px 4px #0001}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 7px}
+.field{width:100%;border:1px solid #cfd7e2;border-radius:12px;padding:14px;font:15.5px var(--font-mono);color:var(--ink);background:white}
+.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #315efb1a}
+button{border:0;border-radius:12px;padding:12px 15px;font:inherit;font-weight:700;cursor:pointer;transition:transform .06s ease,background-color .15s ease,border-color .15s ease,color .15s ease}
+button:active{transform:scale(.99)}
+.primary{background:var(--blue);color:white}
+.primary:hover{background:#254ee6}
+.secondary{background:#edf1f6;color:var(--ink)}
+.secondary:hover{background:#e3e8f0}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.row button,.row>div{flex:1;min-width:140px}
+.result{background:#eff8f3;border:1px solid #cce7d8;border-radius:14px;padding:15px;margin-top:15px}
+.answer{font-family:var(--font-display);font-size:clamp(20px,5vw,27px);font-weight:700;line-height:1.7;overflow-wrap:anywhere;color:#126b49;text-align:center}
+.answer sub{font-family:var(--font-mono);font-size:.62em;font-weight:700}
+.feedback{padding:12px;border-radius:12px;margin-top:12px;font-size:14px}
+.ok{background:#eff8f3;color:#126b49;border:1px solid #cce7d8}
+.err{background:#fff3f3;color:#a33434;border:1px solid #f4d2d2}
+.info{background:#fbf6ec;color:#8c4a07;border:1px solid #f0dfbe}
+.steps{display:grid;gap:8px;margin-top:12px}
+.step{background:#f5f7fa;border-left:3px solid #cbd5e1;border-radius:10px;padding:11px;font-size:14px;color:var(--ink)}
+.step:nth-child(1){border-left-color:var(--blue)}
+.step:nth-child(2){border-left-color:var(--amber)}
+.step:nth-child(3){border-left-color:var(--green)}
+.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.chip{background:#f1f4f9;color:#354154;border:1px solid #e1e7f0;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:650}
+.chip:nth-child(3n+1):hover{background:#eef3ff;border-color:#c6d5ff;color:#2347c5}
+.chip:nth-child(3n+2):hover{background:#edf7f2;border-color:#c5e4d4;color:#116847}
+.chip:nth-child(3n):hover{background:#fbf5e9;border-color:#edd9b2;color:#8c4a07}
+.chip sub{font-family:var(--font-mono);font-size:.75em}
+.hidden{display:none!important}
+.equation{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:16px 0;font-family:var(--font-display);font-size:clamp(20px,5vw,26px);font-weight:650}
+.term{display:flex;align-items:center;gap:5px}
+.term sub{font-family:var(--font-mono);font-size:.62em}
+.coef{width:52px;height:45px;border:1.5px solid #cfd6e1;border-radius:10px;text-align:center;font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--blue);background:#f9fbff}
+.coef:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #315efb1a}
+.atomgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
+.atom{background:#f5f7fa;border-radius:10px;padding:10px;text-align:center;font-size:13px;border:1px solid #e3e8ef}
+.atom.ok-atom{background:#eff8f3;border-color:#bfe3cf;color:#126b49}
+.atom.bad-atom{background:#fdf5f2;border-color:#f0cfc5;color:#9b3428}
+.atom b{display:block;font-family:var(--font-mono);font-size:14px;margin-top:4px}
+.game-explain{margin-top:12px}
+code{font-family:var(--font-mono);font-size:.9em;background:#f1f4f9;padding:1px 5px;border-radius:5px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div>
+          <div class="brand">⚗ Balance It <span class="brand-dots" aria-hidden="true">
+            <i>
+            </i>
+            <i>
+            </i>
+            <i>
+            </i>
+          </span>
+        </div>
+        <div class="small muted">Chemistry solver &amp; practice game</div>
+      </div>
+      <span class="small muted">v2.0</span>
+    </header>
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="solverTab" role="tab" aria-selected="true">Equation solver</button>
+      <button class="tab" id="gameTab" role="tab" aria-selected="false">Practice game</button>
+    </div>
+    <!-- SOLVER TAB -->
+    <section id="solver" role="tabpanel">
+      <div class="card">
+        <div class="small muted">INSTANT CHEMISTRY TOOL</div>
+        <h1>Balance an equation.</h1>
+        <p class="muted small">Enter a chemical equation using + and an arrow (&rarr;, -&gt;, =&gt;, =, or &lt;=&gt;). The solver finds the smallest whole-number coefficients and explains why.</p>
+        <label for="equationInput">Unbalanced equation</label>
+        <input class="field" id="equationInput" value="H2 + O2 -> H2O" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O">
+        <div class="examples" aria-label="Example equations">
+          <button type="button" class="chip" data-eq="Fe + O2 -> Fe2O3">Fe + O<sub>2</sub>
+        </button>
+        <button type="button" class="chip" data-eq="C3H8 + O2 -> CO2 + H2O">Propane combustion</button>
+        <button type="button" class="chip" data-eq="Al + HCl -> AlCl3 + H2">Al + HCl</button>
+        <button type="button" class="chip" data-eq="Ca(OH)2 + HCl -> CaCl2 + H2O">Ca(OH)<sub>2</sub> + HCl</button>
+        <button type="button" class="chip" data-eq="KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O">KMnO<sub>4</sub> redox</button>
+        <button type="button" class="chip" data-eq="CuSO4.5H2O -> CuSO4 + H2O">CuSO<sub>4</sub>·5H<sub>2</sub>O hydrate</button>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="balanceBtn">Balance equation</button>
+        <button type="button" class="secondary" id="clearBtn">Clear</button>
+      </div>
+      <div id="solverMessage" class="hidden" role="status">
+      </div>
+      <div id="result" class="result hidden">
+        <div class="small muted" style="text-align:center">BALANCED EQUATION</div>
+        <div id="answer" class="answer">
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" id="copyBtn">Copy result</button>
+          <button type="button" class="secondary" id="practiceCurrentBtn">Practice this in game</button>
+        </div>
+        <div class="steps" id="steps">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>How to enter equations</h2>
+      <p class="small muted">Use element symbols with proper capitalisation. Write numbers normally (<code>H2O</code>, not <code>H₂O</code>). Nested parentheses like <code>Ca(OH)2</code> or <code>(NH4)2SO4</code> and hydrates like <code>CuSO4.5H2O</code> are supported.</p>
+      <p class="small muted">Avoid physical states like <code>(aq)</code> or <code>(s)</code> and ionic charges like <code>+</code>/<code>2-</code>. Example: <b>Ca(OH)2 + HCl -&gt; CaCl2 + H2O</b>
+    </p>
+  </div>
+</section>
+<!-- PRACTICE GAME TAB -->
+<section id="game" class="hidden" role="tabpanel">
+  <div class="card">
+    <div class="small muted">PRACTICE MODE</div>
+    <h1>Try balancing it.</h1>
+    <p class="muted small">Adjust the coefficients, then check whether every element matches on both sides.</p>
+    <div class="row">
+      <div>
+        <label for="difficulty">Difficulty</label>
+        <select class="field" id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <div>
+        <label for="score">Score</label>
+        <div class="field" id="score" style="font-weight:750">0</div>
+      </div>
+    </div>
+    <h2 id="gameTitle" style="margin-top:18px">Balance this equation</h2>
+    <div id="gameEquation" class="equation">
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="checkGame">Check answer</button>
+      <button type="button" class="secondary" id="hintGame">Hint</button>
+      <button type="button" class="secondary" id="nextGame">New question</button>
+    </div>
+    <div id="gameMessage" class="hidden" role="status">
+    </div>
+    <div id="counts" class="hidden">
+      <h2 style="margin-top:16px">Atom count</h2>
+      <div class="atomgrid" id="atomgrid">
+      </div>
+    </div>
+    <div id="gameExplain" class="steps game-explain hidden">
+    </div>
+  </div>
+</section>
+<footer>Balance It &middot; Check your work and learn chemistry</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------------- Exact BigInt Rational Arithmetic ---------------- */
+function gcd(a, b) {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b) { const t = a % b; a = b; b = t; }
+  return a || 1n;
+}
+function lcm(a, b) {
+  if (!a || !b) return 0n;
+  return (a / gcd(a, b)) * (b < 0n ? -b : b);
+}
+function frac(n, d = 1n) {
+  n = BigInt(n); d = BigInt(d);
+  if (d === 0n) throw Error('Division by zero in matrix.');
+  if (d < 0n) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+}
+const add = (a, b) => frac(a.n * b.d + b.n * a.d, a.d * b.d);
+const sub = (a, b) => frac(a.n * b.d - b.n * a.d, a.d * b.d);
+const mul = (a, b) => frac(a.n * b.n, a.d * b.d);
+const div = (a, b) => frac(a.n * b.d, a.d * b.n);
+const zero = a => a.n === 0n;
+
+/* ---------------- Formula & Equation Parser ---------------- */
+function parseUnit(s) {
+  let i = 0;
+  function group() {
+    const out = {};
+    while (i < s.length && s[i] !== ')') {
+      if (s[i] === '(') {
+        i++;
+        const inner = group();
+        if (s[i] !== ')') throw Error('Unclosed parenthesis in ' + s);
+        i++;
+        let start = i;
+        while (/[0-9]/.test(s[i] || '')) i++;
+        const k = BigInt(s.slice(start, i) || '1');
+        for (const e in inner) out[e] = (out[e] || 0n) + inner[e] * k;
+      } else if (/[A-Z]/.test(s[i])) {
+        let e = s[i++];
+        if (/[a-z]/.test(s[i] || '')) e += s[i++];
+        let start = i;
+        while (/[0-9]/.test(s[i] || '')) i++;
+        const k = BigInt(s.slice(start, i) || '1');
+        out[e] = (out[e] || 0n) + k;
+      } else {
+        throw Error('Unexpected character "' + s[i] + '" in ' + s);
+      }
+    }
+    return out;
+  }
+  const res = group();
+  if (i !== s.length) throw Error('Unexpected closing parenthesis in ' + s);
+  if (!Object.keys(res).length) throw Error('Empty formula: ' + s);
+  return res;
+}
+
+function parseFormula(rawFormula) {
+  const s = rawFormula.replace(/[·•]/g, '.').trim();
+  if (!s) throw Error('Empty formula.');
+  if (/\([a-z]{1,2}\)|\((?:aq|s|l|g)\)/i.test(s)) {
+    throw Error('Remove physical states like (aq) or (s) from "' + rawFormula + '".');
+  }
+  if (/\^|[+-]$/.test(s)) {
+    throw Error('Remove ionic charges from "' + rawFormula + '".');
+  }
+
+  const parts = s.split('.');
+  const total = {};
+  for (const part of parts) {
+    if (!part) throw Error('Invalid dot notation in "' + rawFormula + '".');
+    const m = part.match(/^(\d+)(?=[A-Z(])/);
+    const mult = m ? BigInt(m[1]) : 1n;
+    const body = m ? part.slice(m[1].length) : part;
+    const unit = parseUnit(body);
+    for (const [e, cnt] of Object.entries(unit)) {
+      total[e] = (total[e] || 0n) + cnt * mult;
+    }
+  }
+  return total;
+}
+
+function parseEquation(raw) {
+  const normalized = raw
+    .replace(/<=>|↔|⇌/g, '->')
+    .replace(/→|⟶|=>|=/g, '->');
+  const sides = normalized.split('->');
+  if (sides.length !== 2) throw Error('Use one arrow, like H2 + O2 -> H2O.');
+
+  const cleanTerm = x => x.trim().replace(/^\d+(?=[A-Z(])/, '');
+  const left = sides[0].split('+').map(cleanTerm);
+  const right = sides[1].split('+').map(cleanTerm);
+  if (!left.length || !right.length || left.some(x => !x) || right.some(x => !x)) {
+    throw Error('Enter at least one formula on each side.');
+  }
+  const formulas = [...left, ...right];
+  return { left, right, formulas, parsed: formulas.map(parseFormula) };
+}
+
+function formatSubscripts(formula) {
+  return formula
+    .replace(/[·•]/g, '&middot;')
+    .replace(/(\d+)/g, '<sub>$1</sub>');
+}
+
+/* ---------------- RREF Nullspace Solver ---------------- */
+function solve(raw) {
+  const p = parseEquation(raw);
+  const elements = [...new Set(p.parsed.flatMap(Object.keys))];
+  const rows = elements.length;
+  const cols = p.formulas.length;
+
+  const A = elements.map(e =>
+    p.parsed.map((f, i) => frac((i < p.left.length ? 1n : -1n) * (f[e] || 0n)))
+  );
+
+  const pivots = [];
+  let r = 0;
+  for (let c = 0; c < cols && r < rows; c++) {
+    let pivot = r;
+    while (pivot < rows && zero(A[pivot][c])) pivot++;
+    if (pivot === rows) continue;
+    [A[r], A[pivot]] = [A[pivot], A[r]];
+    const v = A[r][c];
+    A[r] = A[r].map(x => div(x, v));
+    for (let rr = 0; rr < rows; rr++) {
+      if (rr !== r && !zero(A[rr][c])) {
+        const factor = A[rr][c];
+        A[rr] = A[rr].map((x, j) => sub(x, mul(factor, A[r][j])));
+      }
+    }
+    pivots.push(c);
+    r++;
+  }
+
+  const free = Array.from({ length: cols }, (_, i) => i).filter(i => !pivots.includes(i));
+  if (free.length !== 1) {
+    throw Error(
+      free.length === 0
+        ? 'This equation has no non-zero solution. Check your element symbols.'
+        : 'This equation has multiple possible coefficient patterns. Try a more specific reaction.'
+    );
+  }
+
+  const v = Array.from({ length: cols }, () => frac(0n));
+  v[free[0]] = frac(1n);
+  for (let rr = pivots.length - 1; rr >= 0; rr--) {
+    const c = pivots[rr];
+    let sum = frac(0n);
+    for (let j = c + 1; j < cols; j++) sum = add(sum, mul(A[rr][j], v[j]));
+    v[c] = frac(-sum.n, sum.d);
+  }
+
+  if (v.some(x => x.n <= 0n)) {
+    throw Error('No valid set of positive coefficients was found. Check reactants and products.');
+  }
+
+  const common = v.reduce((acc, x) => lcm(acc, x.d), 1n);
+  let ints = v.map(x => x.n * (common / x.d));
+  const g = ints.reduce((acc, x) => gcd(acc, x));
+  ints = ints.map(x => x / g);
+
+  const lhsPlain = p.left.map((f, i) => (ints[i] === 1n ? '' : ints[i]) + f).join(' + ');
+  const rhsPlain = p.right.map((f, i) => (ints[p.left.length + i] === 1n ? '' : ints[p.left.length + i]) + f).join(' + ');
+
+  const lhsHtml = p.left.map((f, i) => (ints[i] === 1n ? '' : ints[i]) + formatSubscripts(f)).join(' + ');
+  const rhsHtml = p.right.map((f, i) => (ints[p.left.length + i] === 1n ? '' : ints[p.left.length + i]) + formatSubscripts(f)).join(' + ');
+
+  return {
+    text: lhsPlain + ' → ' + rhsPlain,
+    html: lhsHtml + ' &rarr; ' + rhsHtml,
+    elements,
+    coeffs: ints,
+    parsed: p.parsed,
+    left: p.left,
+    right: p.right,
+    leftCount: p.left.length,
+    formulas: p.formulas
+  };
+}
+
+function buildExplanation(res) {
+  const { elements, coeffs, parsed, leftCount, formulas } = res;
+  const beforeDiffs = elements.map(e => {
+    const l = parsed.slice(0, leftCount).reduce((s, f) => s + Number(f[e] || 0n), 0);
+    const r = parsed.slice(leftCount).reduce((s, f) => s + Number(f[e] || 0n), 0);
+    return { e, l, r, gap: Math.abs(r - l) };
+  }).filter(x => x.gap > 0).sort((a, b) => b.gap - a.gap);
+
+  const step1 = `<b>1. Identify the elements.</b><br>${elements.join(', ')}`;
+
+  const scaled = formulas
+    .map((f, i) => coeffs[i] > 1n ? `${coeffs[i]} ${f}` : null)
+    .filter(Boolean);
+  const ratioText = scaled.length
+    ? `Scale ${scaled.join(', ')} (keeping the rest at 1) to get the smallest whole-number ratio.`
+    : 'All species already balance at 1:1.';
+  const focusText = beforeDiffs.length
+    ? `At 1:1, ${beforeDiffs.slice(0, 2).map(x => `${x.e} (${x.l} vs ${x.r})`).join(' and ')} did not match. `
+    : 'Every atom already matched at 1:1. ';
+  const step2 = `<b>2. Balance the coefficients.</b><br>${focusText}${ratioText}`;
+
+  const totals = elements.map(e => {
+    const n = parsed.slice(0, leftCount).reduce((s, f, i) => s + Number(f[e] || 0n) * Number(coeffs[i]), 0);
+    return `${e}: ${n}`;
+  }).join(' · ');
+  const step3 = `<b>3. Conservation check.</b><br>Both sides have the same atom totals (${totals}).`;
+
+  return [step1, step2, step3].map(s => `<div class="step">${s}</div>`).join('');
+}
+
+/* ---------------- Solver UI Actions ---------------- */
+let lastRawEquation = '';
+
+function balance() {
+  $('result').classList.add('hidden');
+  const msg = $('solverMessage');
+  const raw = $('equationInput').value.trim();
+  if (!raw) {
+    msg.className = 'feedback info';
+    msg.textContent = 'Enter an equation like H2 + O2 -> H2O to balance it.';
+    return;
+  }
+  try {
+    const res = solve(raw);
+    msg.className = 'hidden';
+    $('answer').innerHTML = res.html;
+    $('result').classList.remove('hidden');
+    $('steps').innerHTML = buildExplanation(res);
+    window.lastAnswer = res.text;
+    lastRawEquation = raw;
+  } catch (e) {
+    msg.className = 'feedback err';
+    msg.textContent = e.message;
+  }
+}
+
+function copyResult() {
+  if (!window.lastAnswer) return;
+  const btn = $('copyBtn');
+  const done = () => {
+    const prev = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = prev; }, 1300);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(window.lastAnswer).then(done).catch(() => fallbackCopy(window.lastAnswer, done));
+  } else {
+    fallbackCopy(window.lastAnswer, done);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+$('balanceBtn').onclick = balance;
+$('clearBtn').onclick = () => {
+  $('equationInput').value = '';
+  $('result').classList.add('hidden');
+  $('solverMessage').className = 'hidden';
+  $('equationInput').focus();
+};
+$('copyBtn').onclick = copyResult;
+$('practiceCurrentBtn').onclick = () => {
+  if (!lastRawEquation) return;
+  loadCustomQuestion(lastRawEquation);
+  switchTab('game');
+};
+document.querySelectorAll('[data-eq]').forEach(b => {
+  b.onclick = () => { $('equationInput').value = b.dataset.eq; balance(); };
+});
+$('equationInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') balance();
+});
+$('solverTab').onclick = () => switchTab('solver');
+$('gameTab').onclick = () => switchTab('game');
+
+function switchTab(which) {
+  const isSolver = which === 'solver';
+  $('solver').classList.toggle('hidden', !isSolver);
+  $('game').classList.toggle('hidden', isSolver);
+  $('solverTab').classList.toggle('active', isSolver);
+  $('gameTab').classList.toggle('active', !isSolver);
+  $('solverTab').setAttribute('aria-selected', String(isSolver));
+  $('gameTab').setAttribute('aria-selected', String(!isSolver));
+}
+
+/* ---------------- Practice Game ---------------- */
+const questions = {
+  easy: [
+    ['H2 + O2 -> H2O', 'Balance oxygen first, then adjust H2 so hydrogen matches.'],
+    ['N2 + H2 -> NH3', 'Balance nitrogen first, then match hydrogen with H2.'],
+    ['Na + Cl2 -> NaCl', 'Chlorine is diatomic (Cl2), so you need two NaCl units.'],
+    ['Mg + O2 -> MgO', 'Start with two MgO units to match the two oxygen atoms in O2.']
+  ],
+  medium: [
+    ['CH4 + O2 -> CO2 + H2O', 'Balance carbon and hydrogen first, then count total oxygen on the right.'],
+    ['Fe + O2 -> Fe2O3', 'Match oxygen using the LCM of 2 and 3 (6 oxygen atoms).'],
+    ['Al + O2 -> Al2O3', 'Balance oxygen at 6 atoms first, then match aluminum.'],
+    ['KClO3 -> KCl + O2', 'Balance oxygen between KClO3 (3) and O2 (2) at 6 atoms.']
+  ],
+  hard: [
+    ['C2H6 + O2 -> CO2 + H2O', 'Balance C and H first; if O2 is fractional, double all coefficients.'],
+    ['C3H8 + O2 -> CO2 + H2O', 'Three carbons give 3 CO2 and eight hydrogens give 4 H2O.'],
+    ['Al + HCl -> AlCl3 + H2', 'Balance aluminum and chlorine first, then match H2.'],
+    ['NaOH + H2SO4 -> Na2SO4 + H2O', 'Use two NaOH units for sodium, then count total H for H2O.']
+  ]
+};
+
+let currentQ = null;
+let gameScore = 0;
+let gameSolved = false;
+
+function renderGameEquation(eqStr) {
+  const { left, right } = parseEquation(eqStr);
+  const all = [...left, ...right];
+  $('gameEquation').innerHTML = all.map((f, i) => {
+    const sep = i === 0 ? '' : i === left.length
+      ? ' <span class="muted">&rarr;</span> '
+      : ' <span class="muted">+</span> ';
+    return `${sep}<span class="term"><input class="coef" type="number" min="1" max="99" value="1" aria-label="Coefficient for ${f}"><span>${formatSubscripts(f)}</span></span>`;
+  }).join('');
+}
+
+function loadCustomQuestion(eqStr, hintText = 'Match every element on both sides using the smallest whole numbers.') {
+  const solved = solve(eqStr);
+  currentQ = { eq: eqStr, hint: hintText, solved };
+  gameSolved = false;
+  $('gameMessage').className = 'hidden';
+  $('counts').classList.add('hidden');
+  $('gameExplain').classList.add('hidden');
+  renderGameEquation(eqStr);
+}
+
+function newQuestion() {
+  const arr = questions[$('difficulty').value];
+  const [eq, hint] = arr[Math.floor(Math.random() * arr.length)];
+  loadCustomQuestion(eq, hint);
+}
+
+function gameCheck() {
+  if (!currentQ) return;
+  const inputs = [...$('gameEquation').querySelectorAll('input.coef')];
+  const vals = inputs.map(inp => {
+    const n = parseInt(inp.value, 10);
+    return Number.isFinite(n) && n > 0 ? n : 1;
+  });
+
+  const { leftCount, parsed, elements, coeffs } = currentQ.solved;
+  const leftTotals = {};
+  const rightTotals = {};
+  parsed.forEach((f, i) => {
+    const target = i < leftCount ? leftTotals : rightTotals;
+    for (const [e, cnt] of Object.entries(f)) {
+      target[e] = (target[e] || 0) + Number(cnt) * vals[i];
+    }
+  });
+
+  $('atomgrid').innerHTML = elements.map(e => {
+    const l = leftTotals[e] || 0;
+    const r = rightTotals[e] || 0;
+    const ok = l === r;
+    return `<div class="atom ${ok ? 'ok-atom' : 'bad-atom'}">${e}<b>${l} left &middot; ${r} right</b></div>`;
+  }).join('');
+  $('counts').classList.remove('hidden');
+
+  const match = elements.every(e => (leftTotals[e] || 0) === (rightTotals[e] || 0));
+  const targetNums = coeffs.map(Number);
+  const ratio = vals[0] / targetNums[0];
+  const minimal = match && vals.every((v, i) => v === targetNums[i]);
+
+  const msg = $('gameMessage');
+  if (minimal) {
+    msg.className = 'feedback ok';
+    msg.textContent = gameSolved
+      ? 'Already balanced with the smallest whole-number coefficients.'
+      : 'Correct! All atoms match using the smallest whole-number coefficients. +10 points!';
+    if (!gameSolved) {
+      gameSolved = true;
+      gameScore += 10;
+      $('score').textContent = gameScore;
+    }
+    $('gameExplain').innerHTML = buildExplanation(currentQ.solved);
+    $('gameExplain').classList.remove('hidden');
+  } else if (match && ratio > 1 && vals.every((v, i) => v === targetNums[i] * ratio)) {
+    msg.className = 'feedback info';
+    msg.textContent = 'Atoms match, but divide all coefficients by ' + ratio + ' for the smallest whole numbers.';
+  } else {
+    msg.className = 'feedback err';
+    msg.textContent = 'Not balanced yet. Compare the atom counts and try again.';
+  }
+}
+
+$('checkGame').onclick = gameCheck;
+$('hintGame').onclick = () => {
+  if (!currentQ) return;
+  $('gameMessage').className = 'feedback info';
+  $('gameMessage').textContent = 'Hint: ' + currentQ.hint;
+};
+$('nextGame').onclick = newQuestion;
+$('difficulty').onchange = newQuestion;
+
+newQuestion();
+balance();
+</script>
+</body>
+</html>
